@@ -6,14 +6,20 @@ branch updates. The file is read once per process; a change takes effect at the 
 defaults to on (the branch's behavior before the settings existed), so a missing, unreadable or partial file changes
 nothing. Example (any subset of the keys):
 
-  {"fd_personality": true, "lda_mads": true, "rsa": true, "enhanced_bsm": false}
+  {"fd_personality": true, "lda_mads": true, "rsa": true, "enhanced_bsm": false, "gear_packet_rate": true,
+   "engage_cancel_grace": true}
 
   fd_personality  the factory follow-distance selector sets the longitudinal personality (selfdrive/car/card.py)
   lda_mads        the LDA button pauses/resumes MADS; the cluster LKA indicator follows MADS (opendbc toyota mads.py)
   rsa             speed-limit sign on the cluster from the navigation limit (opendbc toyota rsa.py)
   enhanced_bsm    blind-spot status polled from the blind spot monitor sensors (opendbc toyota bsm.py)
+  gear_packet_rate  GEAR_PACKET declared at 1 Hz instead of its rate being learned at start (opendbc toyota carstate.py);
+                    stops the once-a-second canError when the rate is learned from a burst
+  engage_cancel_grace  no PCM cancel in the first 50 ms after the PCM's cruise comes on while openpilot is still enabling
+                    (opendbc toyota engage_cancel.py); stops engagements being cancelled by a one-frame stale cancel
 
-The car-side features (lda_mads, rsa, enhanced_bsm) reach opendbc through the params list card.py passes to get_car
+The car-side features (lda_mads, rsa, enhanced_bsm, gear_packet_rate, engage_cancel_grace) reach opendbc through the params
+list card.py passes to get_car
 (sunnypilot/selfdrive/car/interfaces.py initialize_params -> opendbc setup_interfaces), where a feature that is off is
 removed before the car interface and the panda safety config are built.
 """
@@ -29,6 +35,8 @@ DEFAULTS: dict[str, bool] = {
   "lda_mads": True,
   "rsa": True,
   "enhanced_bsm": True,
+  "gear_packet_rate": True,
+  "engage_cancel_grace": True,
 }
 
 # the names opendbc's setup_interfaces reads for the car-side features (sunnypilot/car/interfaces.py, _initialize_toyota)
@@ -36,6 +44,8 @@ OPENDBC_KEYS: dict[str, str] = {
   "lda_mads": "LexusIsLdaMads",
   "rsa": "LexusIsRsa",
   "enhanced_bsm": "LexusIsEnhancedBsm",
+  "gear_packet_rate": "LexusIsGearPacketRate",
+  "engage_cancel_grace": "LexusIsEngageCancelGrace",
 }
 
 _cache: dict[str, bool] | None = None

@@ -43,7 +43,14 @@ def test_unknown_and_non_bool_ignored(tmp_path):
 
 def test_opendbc_params_list(tmp_path, monkeypatch):
   monkeypatch.setattr(features, "FEATURES_PATH", write(tmp_path, {"enhanced_bsm": False}))
-  assert features.opendbc_params_list() == [{"LexusIsLdaMads": 1}, {"LexusIsRsa": 1}, {"LexusIsEnhancedBsm": 0}]
+  assert features.opendbc_params_list() == [{"LexusIsLdaMads": 1}, {"LexusIsRsa": 1}, {"LexusIsEnhancedBsm": 0},
+                                            {"LexusIsGearPacketRate": 1}, {"LexusIsEngageCancelGrace": 1}]
+
+
+def test_opendbc_params_list_new_settings_off(tmp_path, monkeypatch):
+  monkeypatch.setattr(features, "FEATURES_PATH", write(tmp_path, {"gear_packet_rate": False, "engage_cancel_grace": False}))
+  assert features.opendbc_params_list() == [{"LexusIsLdaMads": 1}, {"LexusIsRsa": 1}, {"LexusIsEnhancedBsm": 1},
+                                            {"LexusIsGearPacketRate": 0}, {"LexusIsEngageCancelGrace": 0}]
 
 
 def test_read_once(tmp_path, monkeypatch):
