@@ -7,7 +7,7 @@ defaults to on (the branch's behaviour before the settings existed), so a missin
 nothing. Example (any subset of the keys):
 
   {"set_speed_law": true, "fd_personality": true, "lda_mads": true, "rsa": true, "enhanced_bsm": false,
-   "boot_recovery": true, "audio_ready_gate": true}
+   "boot_recovery": true, "audio_ready_gate": true, "gear_packet_rate": true, "engage_cancel_grace": true}
 
   set_speed_law   shaped set-speed law in the longitudinal planner (selfdrive/controls/lib/longitudinal_planner.py)
   fd_personality  the factory follow-distance selector sets the longitudinal personality (selfdrive/car/card.py)
@@ -17,8 +17,12 @@ nothing. Example (any subset of the keys):
   boot_recovery   restart micd / soundd / qcomgpsd after a crash, log why the audio stream did not open, retry the
                   modem diag port (sunnypilot/lexus_is/boot_recovery.py)
   audio_ready_gate  no engagement until soundd has its audio stream open (selfdrive/selfdrived/selfdrived.py)
+  gear_packet_rate  GEAR_PACKET declared at 1 Hz instead of its rate being learned at start (opendbc toyota carstate.py);
+                    stops the once-a-second canError when the rate is learned from a burst
+  engage_cancel_grace  no PCM cancel in the first 50 ms after the PCM's cruise comes on while openpilot is still enabling
+                    (opendbc toyota engage_cancel.py); stops engagements being cancelled by a one-frame stale cancel
 
-The car-side features (lda_mads, rsa, enhanced_bsm) reach opendbc through the params list card.py passes to get_car
+The car-side features (lda_mads, rsa, enhanced_bsm, gear_packet_rate, engage_cancel_grace) reach opendbc through the params list card.py passes to get_car
 (sunnypilot/selfdrive/car/interfaces.py initialize_params -> opendbc setup_interfaces), where a feature that is off is
 removed before the car interface and the panda safety config are built.
 """
@@ -37,6 +41,8 @@ DEFAULTS: dict[str, bool] = {
   "enhanced_bsm": True,
   "boot_recovery": True,
   "audio_ready_gate": True,
+  "gear_packet_rate": True,
+  "engage_cancel_grace": True,
 }
 
 # the names opendbc's setup_interfaces reads for the car-side features (sunnypilot/car/interfaces.py, _initialize_toyota)
@@ -44,6 +50,8 @@ OPENDBC_KEYS: dict[str, str] = {
   "lda_mads": "LexusIsLdaMads",
   "rsa": "LexusIsRsa",
   "enhanced_bsm": "LexusIsEnhancedBsm",
+  "gear_packet_rate": "LexusIsGearPacketRate",
+  "engage_cancel_grace": "LexusIsEngageCancelGrace",
 }
 
 _cache: dict[str, bool] | None = None
