@@ -6,9 +6,11 @@ branch updates. The file is read once per process; a change takes effect at the 
 defaults to on (the branch's behavior before the settings existed), so a missing, unreadable or partial file changes
 nothing. Example (any subset of the keys):
 
-  {"fd_personality": true, "lda_mads": true, "rsa": true, "enhanced_bsm": false, "gear_packet_rate": true,
-   "engage_cancel_grace": true}
+  {"cruise_coast_band": true, "fd_personality": true, "lda_mads": true, "rsa": true, "enhanced_bsm": false,
+   "gear_packet_rate": true, "engage_cancel_grace": true}
 
+  cruise_coast_band  small overspeeds above the set speed coast instead of braking (sunnypilot/lexus_is/coast_band.py,
+                    hooked in selfdrive/controls/lib/longitudinal_planner.py)
   fd_personality  the factory follow-distance selector sets the longitudinal personality (selfdrive/car/card.py)
   lda_mads        the LDA button pauses/resumes MADS; the cluster LKA indicator follows MADS (opendbc toyota mads.py)
   rsa             speed-limit sign on the cluster from the navigation limit (opendbc toyota rsa.py)
@@ -31,6 +33,7 @@ from openpilot.common.swaglog import cloudlog
 FEATURES_PATH = os.environ.get("LEXUS_IS_FEATURES", "/data/lexus_is_features.json")
 
 DEFAULTS: dict[str, bool] = {
+  "cruise_coast_band": True,
   "fd_personality": True,
   "lda_mads": True,
   "rsa": True,
